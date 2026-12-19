@@ -11,7 +11,7 @@ Choose by the SHA-256 of `de/fabmax/physxjni/Loader.class` inside the mod, not b
 | Embedded physx-jni | JAR | Examples of mod builds |
 | --- | --- | --- |
 | 0.4.15 | physx-android-0.4.15.jar | 2.6.9 for 1.16.5 and 1.17.1 |
-| 1.1.0 | physx-android-1.1.0.jar | 2.12.5 for 1.18.2 to 1.19.4 |
+| 1.0.0 or 1.1.0 | physx-android-1.1.0.jar | 2.6.9 for 1.18.2 and 2.12.5 for 1.18.2 to 1.19.4 |
 | 2.2.2 or 2.3.2 | physx-android-2.3.2.jar | 3.0.8 and 3.0.14 for 1.20.1 |
 | 2.5.1 | physx-android-2.5.1.jar | 3.1.1 for 1.21.5 and 3.2.8 for 26.4 |
 

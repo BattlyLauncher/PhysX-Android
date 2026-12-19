@@ -115,6 +115,9 @@ public final class Agent implements ClassFileTransformer {
         switch (digest) {
             case "d3068b6b96d8f4e4571b63293d6d8468e4c6671ab4e8b3f4c2ec4b82419114e8":
                 return "0.4.15";
+            // physx-jni 1.1.0 adds eleven exports and retains the complete 1.0.0 API.
+            case "76689b8d43d0741db64496c922b59991a77191b6e1bcd3a8e74ea619be9047b9":
+            case "131ba322e0fa0a1e9b31515bf5d8173ef2fd1293816138b1740dce72e0ccde62":
             case "93df89d8c6b49ae925535c7c31ca7385fc9e60e06886e14c67d11c6a6e4aa0eb":
             case "28b9872bdfabc4cd774d91560014aff9759a4e527e47b2ce25bd9c7ef96372d2":
                 return "1.1.0";

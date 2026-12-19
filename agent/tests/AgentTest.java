@@ -32,6 +32,8 @@ public class AgentTest extends ClassLoader {
         assert patched == Boolean.parseBoolean(args[0]) : "unexpected transformation: " + patched;
         assert !transformed(new URL(urls[0], "modified.jar"));
         assert Agent.bindingFor("unknown") == null;
+        assert "1.1.0".equals(Agent.bindingFor("76689b8d43d0741db64496c922b59991a77191b6e1bcd3a8e74ea619be9047b9"));
+        assert "1.1.0".equals(Agent.bindingFor("131ba322e0fa0a1e9b31515bf5d8173ef2fd1293816138b1740dce72e0ccde62"));
         if (!patched) return;
         Method replace = Agent.class.getDeclaredMethod("substitute", byte[].class, String.class, String.class);
         replace.setAccessible(true);

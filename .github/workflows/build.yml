@@ -1,0 +1,91 @@
+name: Build PhysX for Android
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NDK_VERSION: '28.2.13676358'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          overwrite-settings: false
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build JARs
+        run: python3 build.py
+
+      - name: Verify distribution
+        working-directory: dist
+        run: &verify |
+          python3 - <<'PY'
+          import hashlib
+          import re
+          from pathlib import Path
+
+          jars = {path.name: path for path in Path(".").glob("*.jar")}
+          if not jars:
+              raise SystemExit("No JARs found")
+          for line in Path("SHA256SUMS").read_text().splitlines():
+              entry = re.fullmatch(r"([0-9a-fA-F]{64}) [ *]([A-Za-z0-9_][A-Za-z0-9_.+-]*\.jar)", line)
+              if not entry or entry[2] not in jars:
+                  raise SystemExit("Invalid, duplicate or unexpected SHA256SUMS entry")
+              path = jars.pop(entry[2])
+              with path.open("rb") as jar:
+                  digest = hashlib.file_digest(jar, "sha256").hexdigest()
+              if digest != entry[1].lower():
+                  raise SystemExit(f"Checksum mismatch: {path}")
+          if jars:
+              raise SystemExit("Missing JAR checksums")
+          PY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: physx-android
+          path: |
+            dist/*.jar
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: physx-android
+          path: dist
+
+      - name: Verify downloaded distribution
+        working-directory: dist
+        run: *verify
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" == v* ]]
+          gh release create "$GITHUB_REF_NAME" dist/*.jar dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
